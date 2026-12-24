@@ -1,0 +1,6 @@
+{
+  "name": "เรดาร์ตามรอยซานต้า NP-26",
+  "description": "หน้าติดตามซานต้าภาษาไทย ดูเลื่อนซานต้าบินเหนือแผนที่ประเทศไทย ส่งคำอธิษฐาน และรับบัตรคริสต์มาส",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

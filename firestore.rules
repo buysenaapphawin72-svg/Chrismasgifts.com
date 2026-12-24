@@ -1,0 +1,56 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'buysenaapphawin72@gmail.com';
+    }
+
+    function isValidWish(data) {
+      return data.keys().hasAll(['nickname', 'province', 'wish', 'code', 'createdAt'])
+        && data.keys().hasOnly(['nickname', 'province', 'wish', 'code', 'createdAt'])
+        && data.nickname is string
+        && data.nickname.size() >= 1
+        && data.nickname.size() <= 20
+        && data.province is string
+        && data.province.size() >= 1
+        && data.province.size() <= 30
+        && data.wish is string
+        && data.wish.size() >= 1
+        && data.wish.size() <= 50
+        && data.code is string
+        && data.code.matches('^NP26-TH-[1-9][0-9]{3}$')
+        && data.createdAt is timestamp
+        && data.createdAt == request.time;
+    }
+
+    // Christmas wishes submitted from any visitor; readable/deletable ONLY by verified owner admin
+    match /wishes/{wishId} {
+      allow get: if isValidId(wishId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(wishId) && isValidWish(incoming());
+      allow update: if false;
+      allow delete: if isValidId(wishId) && isAdmin();
+    }
+  }
+}

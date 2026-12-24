@@ -1,0 +1,49 @@
+{
+  "entities": {
+    "Wish": {
+      "title": "Wish",
+      "description": "A Christmas wish submitted by a visitor to the NP-26 Santa Tracker.",
+      "type": "object",
+      "properties": {
+        "nickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Sender nickname."
+        },
+        "province": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Sender province in Thailand."
+        },
+        "wish": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "One gift or wish requested by the sender."
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^NP26-TH-[1-9][0-9]{3}$",
+          "maxLength": 12,
+          "description": "Boarding pass code generated upon submission."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the wish was submitted."
+        }
+      },
+      "required": ["nickname", "province", "wish", "code", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/wishes/{wishId}": {
+      "schema": {
+        "$ref": "#/entities/Wish"
+      },
+      "description": "Submitted Christmas wishes. Public create with strict schema validation; get, list, and delete restricted strictly to the verified owner admin account."
+    }
+  }
+}
